@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import { AppBar } from "@/features/tournament/components/AppBar";
 import { BracketCanvas } from "@/features/tournament/components/BracketCanvas";
 import { BracketSetup } from "@/features/tournament/components/BracketSetup";
@@ -32,6 +33,7 @@ export default function App() {
           />
         </>
       )}
+      <Analytics />
     </div>
   );
 }
