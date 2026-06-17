@@ -30,40 +30,40 @@ export function applyCssTheme(mode: ThemeMode): void {
 export function getPixiTheme(mode: ThemeMode): PixiTheme {
   if (mode === 'light') {
     return {
-      bg: 0xfff5fa,
-      primary: 0xa63d79,
-      accent: 0x7a8f00,
-      pink: 0xa63d79,
+      bg: 0xf8fafc,
+      primary: 0x4f46e5,
+      accent: 0x06b6d4,
+      pink: 0x6366f1,
       cardFill: 0xffffff,
-      cardStroke: 0xffb0dd,
-      text: 0x3d1f30,
-      textDim: 0x9a7a8a,
-      connectorDim: 0xe8d0dc,
-      connectorBright: 0xa63d79,
-      grid: 0xa63d79,
+      cardStroke: 0xe2e8f0,
+      text: 0x0f172a,
+      textDim: 0x64748b,
+      connectorDim: 0xe2e8f0,
+      connectorBright: 0x4f46e5,
+      grid: 0xcbd5e1,
     }
   }
 
   return {
-    bg: 0x1a0f16,
-    primary: 0xffb0dd,
-    accent: 0xeeff59,
-    pink: 0xffb0dd,
-    cardFill: 0x26121f,
-    cardStroke: 0xa63d79,
-    text: 0xfff5fa,
-    textDim: 0x9a7088,
-    connectorDim: 0x4a3040,
-    connectorBright: 0xeeff59,
-    grid: 0xffb0dd,
+    bg: 0x0f1729,
+    primary: 0x818cf8,
+    accent: 0x22d3ee,
+    pink: 0x818cf8,
+    cardFill: 0x151d2e,
+    cardStroke: 0x334155,
+    text: 0xf1f5f9,
+    textDim: 0x94a3b8,
+    connectorDim: 0x1e293b,
+    connectorBright: 0x818cf8,
+    grid: 0x334155,
   }
 }
 
 export function getConfettiColors(mode: ThemeMode): number[] {
   if (mode === 'light') {
-    return [0xa63d79, 0xeeff59, 0xffb0dd, 0xffffff]
+    return [0x4f46e5, 0x06b6d4, 0x10b981, 0xffffff]
   }
-  return [0xa63d79, 0xeeff59, 0xffb0dd, 0xfff5fa]
+  return [0x818cf8, 0x22d3ee, 0x34d399, 0xf1f5f9]
 }
 
 export function cloneBracketWithTheme(

@@ -42,9 +42,7 @@ export function useTournamentEngine(
       engine.destroy()
       engineRef.current = null
     }
-    // Bracket definition is a stable module constant.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hostRef])
+  }, [hostRef, bracket])
 
   useEffect(() => {
     const engine = engineRef.current

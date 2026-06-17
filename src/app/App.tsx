@@ -1,26 +1,37 @@
 import { useState } from "react";
+import { AppBar } from "@/features/tournament/components/AppBar";
 import { BracketCanvas } from "@/features/tournament/components/BracketCanvas";
+import { BracketSetup } from "@/features/tournament/components/BracketSetup";
 import { TournamentView } from "@/features/tournament/components/TournamentView";
-import { LEAGUE_BRACKET } from "@/features/tournament/data/bracketData";
+import type { BracketDefinition } from "@/features/tournament/types/bracket";
 import { useTheme } from "@/features/tournament/hooks/useTheme";
 import "./App.css";
 
 export default function App() {
   const { mode: themeMode, toggle: toggleTheme } = useTheme();
+  const [bracket, setBracket] = useState<BracketDefinition | null>(null);
   const [champion, setChampion] = useState<string | null>(null);
+
+  function handleSetupComplete(nextBracket: BracketDefinition) {
+    setBracket(nextBracket);
+    setChampion(null);
+  }
 
   return (
     <div className="tournament-shell">
-      <TournamentView
-        champion={champion}
-        themeMode={themeMode}
-        onToggleTheme={toggleTheme}
-      />
-      <BracketCanvas
-        bracket={LEAGUE_BRACKET}
-        themeMode={themeMode}
-        onChampion={setChampion}
-      />
+      <AppBar themeMode={themeMode} onToggleTheme={toggleTheme} />
+      {!bracket ? (
+        <BracketSetup onComplete={handleSetupComplete} />
+      ) : (
+        <>
+          <TournamentView name={bracket.name} champion={champion} />
+          <BracketCanvas
+            bracket={bracket}
+            themeMode={themeMode}
+            onChampion={setChampion}
+          />
+        </>
+      )}
     </div>
   );
 }

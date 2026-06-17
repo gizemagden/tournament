@@ -1,29 +1,23 @@
 import { ChampionBanner } from "./ChampionBanner";
-import { ThemeToggle } from "./ThemeToggle";
-import type { ThemeMode } from "../types/theme";
 
 interface TournamentViewProps {
+  name: string;
   champion: string | null;
-  themeMode: ThemeMode;
-  onToggleTheme: () => void;
 }
 
-export function TournamentView({
-  champion,
-  themeMode,
-  onToggleTheme,
-}: TournamentViewProps) {
+export function TournamentView({ name, champion }: TournamentViewProps) {
   return (
     <header className="tournament-view">
       <div className="tournament-view__row">
         <div className="tournament-view__main">
-          <h1 className="tournament-title">Best League</h1>
-          <p className="tournament-hint">
-            Click a team to advance · Drag to pan · Scroll to zoom
-          </p>
+          <h1 className="tournament-title">{name}</h1>
+          <div className="tournament-hints">
+            <span className="tournament-hint">Click to advance</span>
+            <span className="tournament-hint">Drag to pan</span>
+            <span className="tournament-hint">Scroll to zoom</span>
+          </div>
           {champion ? <ChampionBanner team={champion} /> : null}
         </div>
-        <ThemeToggle mode={themeMode} onToggle={onToggleTheme} />
       </div>
     </header>
   );
