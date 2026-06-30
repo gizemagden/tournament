@@ -1,75 +1,83 @@
-# React + TypeScript + Vite
+# Tournament Bracket
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An interactive tournament bracket visualization app built with React 19, Pixi.js, and TypeScript. Create brackets, click to advance teams through rounds, and share results via URL.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Interactive bracket management** — click match cards to advance teams round by round
+- **GPU-accelerated rendering** — bracket canvas powered by Pixi.js (WebGL/WebGPU)
+- **Smooth animations** — round transitions and connector animations via Anime.js
+- **Champion celebration** — confetti burst when a winner is crowned
+- **Pan & zoom** — drag to pan, scroll to zoom the bracket canvas
+- **Shareable URLs** — full bracket state encoded as a base64 URL parameter
+- **Read-only view mode** — share a non-editable snapshot via `?view=1`
+- **Dark / light theme** — toggle with live preview across all canvas elements
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+| Layer              | Technology                        |
+| ------------------ | --------------------------------- |
+| Framework          | React 19                          |
+| Language           | TypeScript 6 (strict mode)        |
+| Build tool         | Vite 8                            |
+| Canvas / rendering | Pixi.js 8                         |
+| Animations         | Anime.js 4                        |
+| Compiler           | React Compiler (auto-memoization) |
+| Analytics          | Vercel Analytics                  |
+| Linting            | ESLint 9 + typescript-eslint      |
+| Package manager    | pnpm                              |
 
-Note: This will impact Vite dev & build performances.
+## Getting Started
 
-## Expanding the ESLint configuration
+### Prerequisites
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Node.js 20+
+- pnpm
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Install & run
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm install
+pnpm dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Scripts
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Command        | Description                                      |
+| -------------- | ------------------------------------------------ |
+| `pnpm dev`     | Start the Vite dev server with HMR               |
+| `pnpm build`   | Type-check (`tsc -b`) then bundle for production |
+| `pnpm preview` | Serve the production build locally               |
+| `pnpm lint`    | Run ESLint across the project                    |
+
+## Project Structure
+
 ```
+src/
+├── app/
+│   └── App.tsx              # Root component, URL state encoding/decoding
+├── features/
+│   └── tournament/
+│       ├── components/      # React UI components (AppBar, BracketSetup, etc.)
+│       ├── data/            # Bracket factory (buildBracket) and sample data
+│       ├── engine/          # Pixi.js rendering layer (TournamentEngine, BracketManager)
+│       ├── hooks/           # useTheme, useTournamentEngine
+│       └── types/           # TypeScript interfaces (BracketDefinition, BracketMatch, …)
+└── lib/
+    └── theme/               # Shared theme tokens
+```
+
+### Architecture
+
+The rendering layer is fully decoupled from React:
+
+- **`TournamentEngine`** — owns the Pixi.js `Application`, background grid, pan/zoom, and lifecycle (`init` / teardown).
+- **`BracketManager`** — renders `MatchCard` instances and orthogonal `Connector` paths; fires callbacks on bracket changes and champion detection.
+- **`AnimationEngine`** — centralizes Anime.js timelines used by the bracket and confetti effects.
+- React components mount the canvas via `useTournamentEngine` and drive state changes through the engine's public API.
+
+### URL State
+
+Bracket state is serialized as URL-safe base64 and stored in the `?b=` query parameter. Append `&view=1` to share a read-only snapshot.
