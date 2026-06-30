@@ -21,7 +21,7 @@ export function TournamentView({
           ) : null}
           <div className="tournament-hints">
             {isViewerMode ? null : (
-              <span className="tournament-hint">Click to advance</span>
+              <span className="tournament-hint">Click to enter score</span>
             )}
             <span className="tournament-hint">Drag to pan</span>
             <span className="tournament-hint">Scroll to zoom</span>

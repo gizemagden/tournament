@@ -17,6 +17,7 @@ export class TournamentEngine {
   private themeMode: ThemeMode;
   private readonly onChampion: (payload: ChampionPayload) => void;
   private readonly onBracketChange: (bracket: BracketDefinition) => void;
+  private readonly onRequestScore: TournamentEngineOptions["onRequestScore"];
   private readonly readOnly: boolean;
 
   private app: Application | null = null;
@@ -57,6 +58,7 @@ export class TournamentEngine {
     this.themeMode = opts.themeMode;
     this.onChampion = opts.onChampion ?? (() => {});
     this.onBracketChange = opts.onBracketChange ?? (() => {});
+    this.onRequestScore = opts.onRequestScore;
     this.readOnly = opts.readOnly ?? false;
   }
 
@@ -104,6 +106,7 @@ export class TournamentEngine {
       readOnly: this.readOnly,
       onBracketChange: (nextBracket) => this.onBracketChange(nextBracket),
       onChampion: (payload) => this.playTournamentWin(payload),
+      onRequestScore: this.onRequestScore,
     });
 
     this.layoutWorld();
@@ -162,6 +165,15 @@ export class TournamentEngine {
     if (!this.app?.renderer) return;
     this.app.renderer.background.color = pixiTheme.bg;
     this.drawGrid();
+  }
+
+  submitScore(
+    roundIdx: number,
+    matchIdx: number,
+    scoreA: number,
+    scoreB: number,
+  ): void {
+    this.bracket?.submitScore(roundIdx, matchIdx, scoreA, scoreB);
   }
 
   private layoutWorld(): void {

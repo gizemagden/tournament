@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js";
 import { DEFAULT_PIXI_THEME } from "@/lib/theme";
 import type { BracketDefinition, TeamSide } from "../types/bracket";
 import type { PixiTheme } from "../types/theme";
-import type { ChampionPayload } from "../types/engine";
+import type { ChampionPayload, ScoreRequest } from "../types/engine";
 import { AnimationEngine } from "./AnimationEngine";
 import { MatchCard } from "./MatchCard";
 
@@ -135,6 +135,7 @@ export interface BracketManagerOptions {
   readOnly?: boolean;
   onBracketChange?: (bracket: BracketDefinition) => void;
   onChampion?: (payload: ChampionPayload) => void;
+  onRequestScore?: (req: ScoreRequest) => void;
 }
 
 export class BracketManager {
@@ -146,6 +147,7 @@ export class BracketManager {
   private readonly readOnly: boolean;
   private readonly onBracketChange?: (bracket: BracketDefinition) => void;
   private readonly onChampion?: (payload: ChampionPayload) => void;
+  private readonly onRequestScore?: (req: ScoreRequest) => void;
 
   private roundCards: MatchCard[][] = [];
   private connectors: Connector[] = [];
@@ -165,6 +167,7 @@ export class BracketManager {
     this.readOnly = opts.readOnly ?? false;
     this.onBracketChange = opts.onBracketChange;
     this.onChampion = opts.onChampion;
+    this.onRequestScore = opts.onRequestScore;
     this.buildCards();
   }
 
@@ -311,11 +314,31 @@ export class BracketManager {
 
     const rounds = this.data.rounds;
     const match = rounds[roundIdx]!.matches[matchIdx]!;
-    const team = side === "A" ? match.teamA : match.teamB;
-    if (!team) return;
+    if (!match.teamA || !match.teamB) return;
 
-    match.winner = team;
-    match.score = side === "A" ? { a: 1, b: 0 } : { a: 0, b: 1 };
+    this.onRequestScore?.({
+      roundIdx,
+      matchIdx,
+      side,
+      teamA: match.teamA,
+      teamB: match.teamB,
+    });
+  }
+
+  submitScore(
+    roundIdx: number,
+    matchIdx: number,
+    scoreA: number,
+    scoreB: number,
+  ): void {
+    const rounds = this.data.rounds;
+    const match = rounds[roundIdx]!.matches[matchIdx]!;
+    if (!match.teamA || !match.teamB) return;
+
+    match.score = { a: scoreA, b: scoreB };
+    match.winner = scoreA >= scoreB ? match.teamA : match.teamB;
+    const side: TeamSide = match.winner === match.teamA ? "A" : "B";
+    const team = match.winner;
 
     if (roundIdx < rounds.length - 1) {
       const next = rounds[roundIdx + 1]!.matches[Math.floor(matchIdx / 2)]!;

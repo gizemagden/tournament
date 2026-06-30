@@ -10,9 +10,18 @@ export interface ChampionPayload {
   card: MatchCard;
 }
 
+export interface ScoreRequest {
+  roundIdx: number;
+  matchIdx: number;
+  side: TeamSide;
+  teamA: string | null;
+  teamB: string | null;
+}
+
 export interface TournamentEngineOptions {
   themeMode: import("./theme").ThemeMode;
   onChampion?: (payload: ChampionPayload) => void;
   onBracketChange?: (bracket: BracketDefinition) => void;
+  onRequestScore?: (req: ScoreRequest) => void;
   readOnly?: boolean;
 }
