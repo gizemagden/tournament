@@ -16,6 +16,8 @@ export class TournamentEngine {
   private readonly bracketData: BracketDefinition;
   private themeMode: ThemeMode;
   private readonly onChampion: (payload: ChampionPayload) => void;
+  private readonly onBracketChange: (bracket: BracketDefinition) => void;
+  private readonly readOnly: boolean;
 
   private app: Application | null = null;
   private readonly world = new Container();
@@ -54,6 +56,8 @@ export class TournamentEngine {
     this.bracketData = bracketData;
     this.themeMode = opts.themeMode;
     this.onChampion = opts.onChampion ?? (() => {});
+    this.onBracketChange = opts.onBracketChange ?? (() => {});
+    this.readOnly = opts.readOnly ?? false;
   }
 
   isReady(): boolean {
@@ -97,6 +101,8 @@ export class TournamentEngine {
       screenWidth: this.app.screen.width,
       screenHeight: this.app.screen.height,
       animEngine: this.animEngine,
+      readOnly: this.readOnly,
+      onBracketChange: (nextBracket) => this.onBracketChange(nextBracket),
       onChampion: (payload) => this.playTournamentWin(payload),
     });
 
