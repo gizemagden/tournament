@@ -5,6 +5,7 @@
   --brand-hover: #4338ca;
   --accent: #06b6d4;
   --success: #10b981;
+  --app-bar-height: 60px;
   --brand-rgb: 79, 70, 229;
   --accent-rgb: 6, 182, 212;
   --success-rgb: 16, 185, 129;
@@ -12,6 +13,8 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  position: relative;
+  overflow: hidden;
   background: var(--shell-bg);
   color: var(--shell-text);
   transition:
@@ -19,7 +22,7 @@
     color 0.3s ease;
 }
 
-[data-theme='light'] .tournament-shell {
+[data-theme="light"] .tournament-shell {
   --shell-bg: #f1f5f9;
   --shell-text: #0f172a;
   --surface: #ffffff;
@@ -31,7 +34,8 @@
   --hint-color: #64748b;
   --bar-bg: rgba(255, 255, 255, 0.82);
   --bar-border: rgba(226, 232, 240, 0.9);
-  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.06);
+  --card-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.06);
   --input-bg: #ffffff;
   --input-border: #cbd5e1;
   --input-focus-ring: rgba(79, 70, 229, 0.18);
@@ -48,7 +52,7 @@
   --canvas-bg: #f8fafc;
 }
 
-[data-theme='dark'] .tournament-shell {
+[data-theme="dark"] .tournament-shell {
   --shell-bg: #0b1120;
   --shell-text: #f1f5f9;
   --surface: #151d2e;
@@ -68,7 +72,11 @@
   --toggle-border: #334155;
   --toggle-text: #cbd5e1;
   --toggle-hover: #1e293b;
-  --banner-bg: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(6, 182, 212, 0.1) 100%);
+  --banner-bg: linear-gradient(
+    135deg,
+    rgba(16, 185, 129, 0.15) 0%,
+    rgba(6, 182, 212, 0.1) 100%
+  );
   --banner-border: rgba(16, 185, 129, 0.35);
   --banner-label: #34d399;
   --banner-team: #f8fafc;
@@ -175,54 +183,71 @@
 /* ── Tournament view header ── */
 
 .tournament-view {
-  flex: 0 0 auto;
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  position: absolute;
+  top: calc(var(--app-bar-height) + 12px);
+  left: 12px;
+  z-index: 9;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bar-bg);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: none;
 }
 
 .tournament-view__row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  max-width: 1200px;
-  margin: 0 auto;
+  justify-content: flex-start;
+  gap: 14px;
+  width: fit-content;
+  margin: 0;
 }
 
 .tournament-view__main {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px 12px;
+  flex-wrap: wrap;
 }
 
 .tournament-title {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--title-color);
+  line-height: 1.1;
 }
 
 .tournament-hints {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
 .tournament-hint {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  padding: 3px 8px;
   border-radius: 6px;
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 500;
   color: var(--pill-text);
   background: var(--pill-bg);
   border: 1px solid var(--border);
+}
+
+.tournament-view .champion-banner {
+  width: 100%;
+  margin-top: 2px;
 }
 
 .tournament-canvas-host {
@@ -230,6 +255,7 @@
   min-height: 0;
   width: 100%;
   position: relative;
+  overflow: hidden;
   background: var(--canvas-bg);
 }
 
@@ -297,11 +323,27 @@
     padding: 10px 16px;
   }
 
+  .tournament-shell {
+    --app-bar-height: 52px;
+  }
+
   .app-bar__tagline {
     display: none;
   }
 
   .tournament-view {
-    padding: 12px 16px;
+    top: calc(var(--app-bar-height) + 8px);
+    left: 8px;
+    max-width: calc(100% - 16px);
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .tournament-view__row {
+    gap: 10px;
+  }
+
+  .tournament-view__main {
+    gap: 8px 10px;
   }
 }
