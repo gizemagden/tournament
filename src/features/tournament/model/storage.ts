@@ -1,14 +1,13 @@
-import { DEFAULT_CONFIG, DEFAULT_SCHEDULE, createTournament } from "./core.ts";
 import type { Tournament } from "./types.ts";
 
-const LIST_KEY = "bracket-studio:tournaments:v2";
+const LIST_KEY = "bracket-studio:tournaments";
 
 export function loadTournaments(): Tournament[] {
   try {
     const raw = localStorage.getItem(LIST_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Tournament[];
-    return Array.isArray(parsed) ? parsed.filter((t) => t && t.v === 2) : [];
+    return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
   } catch {
     return [];
   }
@@ -53,35 +52,6 @@ export async function encodeTournament(t: Tournament): Promise<string> {
   return "p" + toB64Url(bytes);
 }
 
-interface LegacyMatch {
-  teamA: string | null;
-  teamB: string | null;
-  score: { a: number | null; b: number | null };
-  winner: string | null;
-}
-
-interface LegacyBracket {
-  name: string;
-  rounds: Array<{ matches: LegacyMatch[] }>;
-}
-
-function fromLegacy(old: LegacyBracket): Tournament | null {
-  const first = old.rounds?.[0]?.matches;
-  if (!first || first.length === 0) return null;
-  const teams: Array<{ name: string }> = [];
-  // seed order for a 16 team bracket is not recoverable; keep pairing order
-  for (const m of first) {
-    if (m.teamA) teams.push({ name: m.teamA });
-    if (m.teamB) teams.push({ name: m.teamB });
-  }
-  return createTournament({
-    name: old.name || "Imported bracket",
-    teams,
-    config: { ...DEFAULT_CONFIG, format: "single" },
-    schedule: DEFAULT_SCHEDULE,
-  });
-}
-
 export async function decodeTournament(value: string | null): Promise<Tournament | null> {
   if (!value) return null;
   try {
@@ -92,11 +62,10 @@ export async function decodeTournament(value: string | null): Promise<Tournament
     } else if (tag === "p") {
       json = new TextDecoder().decode(fromB64Url(value.slice(1)));
     } else {
-      json = new TextDecoder().decode(fromB64Url(value)); // legacy v1 links
+      return null;
     }
-    const parsed = JSON.parse(json) as Tournament | LegacyBracket;
-    if ((parsed as Tournament).v === 2) return parsed as Tournament;
-    return fromLegacy(parsed as LegacyBracket);
+    const parsed = JSON.parse(json) as Tournament;
+    return parsed && typeof parsed === "object" ? parsed : null;
   } catch {
     return null;
   }

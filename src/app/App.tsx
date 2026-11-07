@@ -20,7 +20,7 @@ import { changeFormat, newDraft, sampleTeams, type Draft } from "@/features/tour
 type Screen =
   { name: "home" } | { name: "pick" } | { name: "config" } | { name: "tournament"; id: string } | { name: "shared" };
 
-const DRAFT_KEY = "bracket-studio:draft:v2";
+const DRAFT_KEY = "bracket-studio:draft";
 
 function readDraft(): Draft | null {
   try {

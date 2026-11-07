@@ -90,7 +90,6 @@ export interface ScheduleConfig {
 }
 
 export interface Tournament {
-  v: 2;
   id: string;
   name: string;
   created: number;

@@ -180,7 +180,6 @@ export function createTournament(input: SetupInput): Tournament {
   const teams = orderTeams(input.teams, config);
   const names = teams.map((t) => t.name);
   const base: Tournament = {
-    v: 2,
     id: Math.random().toString(36).slice(2, 10),
     name: input.name.trim() || "Untitled tournament",
     created: Date.now(),
